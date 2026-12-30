@@ -1,0 +1,266 @@
+# Credit Card Fraud Detection with Machine Learning
+
+## Detecção de Fraudes em Cartões de Crédito utilizando Machine Learning
+
+Projeto de Machine Learning desenvolvido para identificar transações potencialmente fraudulentas em cartões de crédito, utilizando algoritmos de classificação, técnicas de tratamento de dados desbalanceados e métodos de explicabilidade.
+
+O objetivo é construir e avaliar modelos capazes de identificar fraudes em uma base real de transações financeiras, priorizando métricas adequadas para problemas de classificação altamente desbalanceados.
+
+---
+
+## 1. Contextualização do problema
+
+A detecção de fraudes em cartões de crédito representa um importante desafio para instituições financeiras.
+
+O principal problema está no desbalanceamento dos dados: a quantidade de transações legítimas é significativamente superior à quantidade de transações fraudulentas.
+
+Nesse cenário, um modelo pode apresentar acurácia superior a 99% e, mesmo assim, não conseguir identificar nenhuma fraude.
+
+Por esse motivo, este projeto prioriza:
+
+- Recall: capacidade de identificar as fraudes existentes.
+- Precision: proporção das transações classificadas como fraudulentas que realmente são fraudes.
+- F1-score: equilíbrio entre precisão e recall.
+- ROC-AUC: capacidade de discriminação entre as classes.
+- Average Precision: desempenho considerando a relação entre precisão e recall.
+
+## 2. Base de dados
+
+Foi utilizado o dataset Credit Card Fraud Detection, disponibilizado pelo Google Cloud Storage.
+
+**Fonte:**
+
+https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv
+
+A base contém transações financeiras identificadas pelas seguintes características:
+
+| Variável | Descrição |
+|---|---|
+| Time | Tempo decorrido desde a primeira transação registrada. |
+| Amount | Valor da transação. |
+| V1 a V28 | Variáveis transformadas por PCA para proteção de informações sensíveis. |
+| Class | Variável-alvo: 0 para transação normal e 1 para fraude. |
+
+O arquivo CSV é carregado diretamente pela URL utilizando Pandas, evitando sua inclusão no repositório GitHub.
+
+## 3. Preparação dos dados
+
+O processo de preparação contemplou:
+
+1. Carregamento dos dados utilizando Pandas.
+2. Inspeção das dimensões, tipos de dados e valores ausentes.
+3. Análise da distribuição das classes.
+4. Aplicação da transformação logarítmica `np.log1p()` na variável Amount.
+5. Padronização das variáveis utilizando StandardScaler.
+6. Separação dos dados em treinamento e teste.
+7. Utilização de estratificação (`stratify`) para preservar a proporção de fraudes.
+
+Foi utilizado um Pipeline do Scikit-learn para evitar vazamento de informações durante a padronização.
+
+## 4. Modelos utilizados
+
+Foram implementados três algoritmos principais:
+
+### 4.1 Regressão Logística
+
+Utilizada como modelo baseline, permitindo estabelecer uma referência inicial de desempenho.
+
+Foi aplicada a configuração `class_weight='balanced'` para compensar o desbalanceamento entre as classes.
+
+### 4.2 Random Forest
+
+Algoritmo baseado em múltiplas árvores de decisão.
+
+Foi utilizado para identificar relações não lineares entre as variáveis e comparar seu desempenho com a regressão logística.
+
+Também foi aplicado `class_weight='balanced'`.
+
+### 4.3 XGBoost
+
+Algoritmo de Gradient Boosting utilizado para explorar relações mais complexas entre as características das transações.
+
+Foi utilizado o parâmetro `scale_pos_weight` para compensar a baixa frequência da classe fraudulenta.
+
+## 5. Tratamento do desbalanceamento
+
+Além da ponderação das classes, foram implementadas duas estratégias:
+
+**SMOTE (Synthetic Minority Over-sampling Technique)**
+
+Cria exemplos sintéticos da classe minoritária para ampliar sua representação durante o treinamento.
+
+**Random Undersampling**
+
+Reduz a quantidade de exemplos da classe majoritária para equilibrar a distribuição dos dados.
+
+As técnicas foram aplicadas exclusivamente durante o treinamento, por meio de pipelines, preservando a distribuição natural dos conjuntos de validação e teste.
+
+## 6. Avaliação dos modelos
+
+Os modelos foram avaliados utilizando:
+
+- Classification Report.
+- Matriz de confusão.
+- Curva ROC.
+- Curva Precision-Recall.
+- Recall da classe fraudulenta.
+- Precision da classe fraudulenta.
+- F1-score da classe fraudulenta.
+- ROC-AUC.
+- Average Precision.
+
+### Comparação dos resultados
+
+Após executar o notebook, preencher a tabela abaixo com os resultados efetivamente obtidos:
+
+| Modelo | Precision | Recall | F1-score | Average Precision |
+|---|---:|---:|---:|---:|
+| Regressão Logística | A preencher | A preencher | A preencher | A preencher |
+| Random Forest | A preencher | A preencher | A preencher | A preencher |
+| XGBoost | A preencher | A preencher | A preencher | A preencher |
+| Regressão Logística + SMOTE | A preencher | A preencher | A preencher | A preencher |
+| Regressão Logística + Undersampling | A preencher | A preencher | A preencher | A preencher |
+| Random Forest otimizado | A preencher | A preencher | A preencher | A preencher |
+
+Os valores devem ser preenchidos após a execução do notebook. Não foram atribuídos resultados hipotéticos.
+
+## 7. Otimização do limiar de decisão
+
+O limiar padrão de classificação é 0,50.
+
+Entretanto, em problemas de detecção de fraudes, reduzir esse limiar pode permitir a identificação de uma quantidade maior de transações fraudulentas.
+
+Foram avaliados diferentes limiares:
+
+- 0,50
+- 0,40
+- 0,30
+- 0,20
+- 0,10
+- 0,05
+
+A escolha do limiar foi realizada utilizando os resultados do conjunto de validação, considerando o F1-score.
+
+Essa abordagem permite avaliar o compromisso entre:
+
+- Identificação de fraudes.
+- Falsos positivos.
+- Precisão dos alertas.
+- Capacidade de detecção.
+
+## 8. Otimização de hiperparâmetros
+
+Foi implementado GridSearchCV para otimizar o Random Forest.
+
+A busca considerou diferentes combinações de:
+
+- Número de árvores (`n_estimators`).
+- Profundidade máxima (`max_depth`).
+- Quantidade mínima de amostras por folha (`min_samples_leaf`).
+
+Foi utilizada validação cruzada estratificada, com recall como métrica de seleção.
+
+## 9. Explicabilidade utilizando SHAP
+
+O SHAP (SHapley Additive exPlanations) foi utilizado para investigar a contribuição das variáveis nas decisões do modelo.
+
+A análise permite:
+
+- Identificar variáveis com maior influência nas previsões.
+- Observar a direção das contribuições.
+- Examinar individualmente uma transação classificada.
+- Compreender melhor o comportamento do modelo.
+
+É importante destacar que as variáveis V1 a V28 foram transformadas por PCA. Portanto, sua interpretação semântica direta é limitada.
+
+As explicações SHAP representam contribuições para as previsões do modelo, não relações causais.
+
+## 10. Estrutura do projeto
+
+```text
+credit-card-fraud-detection/
+│
+├── notebooks/
+│   └── fraud_detection_analysis.ipynb
+│
+├── images/
+│   └── (gráficos exportados do notebook)
+│
+├── README.md
+│
+├── requirements.txt
+│
+└── .gitignore
+```
+
+## 11. Tecnologias utilizadas
+
+- Python 3
+- Google Colab
+- Jupyter Notebook
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- XGBoost
+- Imbalanced-learn
+- SHAP
+
+## 12. Como executar o projeto
+
+### Requisitos
+
+Python 3.10 ou superior, ou ambiente Google Colab.
+
+### Instalação das dependências
+
+```bash
+pip install pandas numpy matplotlib seaborn scikit-learn xgboost shap imbalanced-learn
+```
+
+### Execução
+
+1. Clone este repositório.
+2. Abra o notebook `notebooks/fraud_detection_analysis.ipynb` no Google Colab ou Jupyter.
+3. Execute as células sequencialmente.
+4. Aguarde o carregamento do dataset diretamente da URL.
+5. Analise as tabelas, métricas e gráficos produzidos.
+
+## 13. Conclusões
+
+Este projeto demonstra a importância de selecionar métricas adequadas para problemas de classificação com dados altamente desbalanceados.
+
+A acurácia isolada não representa adequadamente a capacidade de um modelo detectar fraudes.
+
+A análise conjunta de precision, recall, F1-score e Average Precision permite avaliar melhor o comportamento dos classificadores.
+
+O ajuste do limiar de decisão e as técnicas de reamostragem demonstram como diferentes estratégias podem modificar o desempenho dos modelos.
+
+A utilização de SHAP acrescenta uma dimensão de interpretabilidade, permitindo investigar os fatores que influenciam as classificações.
+
+**Conclusão final:** a escolha do modelo deve considerar não apenas seu desempenho estatístico, mas também os custos associados às fraudes não detectadas e aos falsos alertas.
+
+## 14. Melhorias futuras
+
+Como possibilidades de evolução:
+
+- Implementar validação temporal.
+- Desenvolver variáveis comportamentais baseadas na sequência de transações.
+- Avaliar outros algoritmos de classificação.
+- Investigar calibração das probabilidades.
+- Otimizar os modelos considerando custos financeiros.
+- Desenvolver um sistema de monitoramento de fraudes.
+- Implementar uma API para disponibilizar as previsões.
+
+## 15. Referências
+
+- Dataset: Google Cloud Storage — Credit Card Fraud Detection.
+- Scikit-learn: https://scikit-learn.org/
+- XGBoost: https://xgboost.readthedocs.io/
+- Imbalanced-learn: https://imbalanced-learn.org/
+- SHAP: https://shap.readthedocs.io/
+
+---
+
+**Projeto desenvolvido para fins educacionais e de portfólio na área de Ciência de Dados, Machine Learning e prevenção de fraudes financeiras.**
