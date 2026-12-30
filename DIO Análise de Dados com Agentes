@@ -1,0 +1,187 @@
+# Data Pilot 📊
+
+Aplicação de análise de vendas desenvolvida em Python, com painel interativo em Streamlit e chat em linguagem natural integrado ao OpenRouter.
+
+O projeto utiliza uma arquitetura em que as métricas são calculadas por funções Python, enquanto o modelo de IA identifica a ferramenta adequada e explica os resultados.
+
+## Funcionalidades
+
+- Limpeza e preparação dos dados com Pandas.
+- Painel interativo de vendas.
+- Receita total.
+- Quantidade de pedidos concluídos.
+- Ticket médio.
+- Clientes únicos.
+- Taxa de cancelamento.
+- Receita média por cliente.
+- Filtro por categoria.
+- Gráfico de receita mensal com Plotly.
+- Chat em português com integração ao OpenRouter.
+- Function calling para execução das ferramentas de análise.
+
+## Tecnologias utilizadas
+
+- Python
+- Pandas
+- Streamlit
+- Plotly
+- OpenRouter
+- Requests
+- Python-dotenv
+
+## Estrutura do projeto
+
+```text
+data-pilot/
+├── app.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── data/
+│   └── sales.csv
+├── src/
+│   ├── __init__.py
+│   ├── data_processing.py
+│   ├── metrics.py
+│   ├── tools.py
+│   └── ai_agent.py
+└── screenshots/
+```
+
+## Fonte dos dados
+
+O projeto utiliza uma planilha CSV de vendas.
+
+O arquivo demonstrativo incluído no repositório contém dados sintéticos, destinados exclusivamente aos testes da aplicação.
+
+A estrutura esperada da planilha é:
+
+| Campo | Descrição |
+|---|---|
+| order_id | Identificador do pedido |
+| order_date | Data da venda |
+| customer_id | Identificador do cliente |
+| category | Categoria do produto |
+| quantity | Quantidade vendida |
+| unit_price | Preço unitário |
+| status | Situação do pedido |
+
+A receita é calculada automaticamente:
+
+`revenue = quantity * unit_price`
+
+## Instalação
+
+Requisitos: Python 3.10 ou superior.
+
+Clone o repositório:
+
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd data-pilot
+```
+
+Crie o ambiente virtual:
+
+```bash
+python -m venv .venv
+```
+
+Ative o ambiente:
+
+Linux/macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Instale as dependências:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Configuração do OpenRouter
+
+1. Acesse https://openrouter.ai/
+2. Crie sua conta.
+3. Gere uma API Key.
+4. Copie o arquivo `.env.example` para `.env`.
+5. Configure as variáveis:
+
+```env
+OPENROUTER_API_KEY=sua_chave_aqui
+OPENROUTER_MODEL=openrouter/free
+```
+
+Nunca publique sua chave de API no GitHub.
+
+## Executando a aplicação
+
+Na pasta principal:
+
+```bash
+streamlit run app.py
+```
+
+A aplicação será disponibilizada no navegador.
+
+## Ferramentas de IA
+
+O modelo pode selecionar as seguintes funções:
+
+| Ferramenta | Descrição |
+|---|---|
+| consultar_receita_total | Receita total |
+| consultar_pedidos | Pedidos concluídos |
+| consultar_ticket_medio | Ticket médio |
+| consultar_clientes_unicos | Clientes únicos |
+| consultar_taxa_cancelamento | Taxa de cancelamento |
+| consultar_receita_media_cliente | Receita média por cliente |
+
+As ferramentas aceitam filtro opcional por categoria.
+
+## Melhoria implementada
+
+Foi adicionada a métrica de receita média por cliente.
+
+O cálculo considera a receita dos pedidos concluídos dividida pela quantidade de clientes únicos que realizaram compras concluídas.
+
+A métrica está disponível tanto no painel quanto no chat.
+
+## Exemplos de perguntas
+
+- Qual foi a receita total?
+- Quantos pedidos foram concluídos?
+- Qual é o ticket médio?
+- Quantos clientes únicos compraram?
+- Qual é a taxa de cancelamento?
+- Qual é a receita média por cliente na categoria Casa?
+
+## Evidências
+
+A pasta `screenshots/` deve conter capturas reais da aplicação:
+
+- `dashboard.png`: painel de vendas.
+- `chat.png`: conversa com o agente de IA.
+
+## Segurança
+
+- O arquivo `.env` está no `.gitignore`.
+- A chave da API não deve ser compartilhada.
+- O modelo não deve inventar métricas.
+- Os cálculos são executados localmente em Python.
+- O modelo recebe os resultados das ferramentas para formular as respostas.
+
+## Autor
+
+Nome: [Seu nome]
+
+GitHub: [Seu perfil GitHub]
